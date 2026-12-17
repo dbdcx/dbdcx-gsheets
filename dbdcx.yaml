@@ -1,0 +1,79 @@
+name: gsheets
+title: Google Sheets
+description: >
+  Reads Google Sheets with the Google Sheets API, a port of the DuckDB extension gsheets. A sheet is read with an OAuth
+  access token, or a public one with an API key, which the call passes as arguments.
+version: 0.0.1
+logo:
+  light_theme: logo.svg
+  dark_theme: logo-dark.svg
+
+functions:
+  - name: read_gsheet
+    kind: table
+    description: >
+      The rows of a range of a sheet: read_gsheet(spreadsheet, token, sheet, range, header, all_varchar, api_key,
+      api_url). The spreadsheet is its URL or its id, and the token an OAuth access token with access to it. By default
+      the sheet is that of the gid in the URL or the first one, the range all cells with values, and the first row has
+      the names of the columns. Numbers are Double, TRUE and FALSE Bool, other values Varchar, unless all_varchar is
+      true. Arguments are not secret: hosts may show the token.
+    parameters:
+      - name: spreadsheet
+        type: varchar
+      - name: token
+        type: varchar
+        optional: true
+      - name: sheet
+        type: varchar
+        optional: true
+      - name: range
+        type: varchar
+        optional: true
+      - name: header
+        type: bool
+        optional: true
+      - name: all_varchar
+        type: bool
+        optional: true
+      - name: api_key
+        type: varchar
+        optional: true
+      - name: api_url
+        type: varchar
+        optional: true
+
+examples:
+  - title: Read a sheet
+    description: Reads the first sheet of a spreadsheet, whose first row has the names of the columns.
+    function: read_gsheet
+    statements:
+      - |
+        SELECT *
+        FROM read_gsheet(
+          'https://docs.google.com/spreadsheets/d/11QdEasMWbETbFVxry-SsD8jVcdYIT1zBQszcF84MdE8/edit',
+          '<OAuth access token>'
+        )
+  - title: Read a range as text
+    description: Reads the cells A2 to B7 of the sheet Sheet1, without a header and without inferring types.
+    function: read_gsheet
+    statements:
+      - |
+        SELECT *
+        FROM read_gsheet(
+          '11QdEasMWbETbFVxry-SsD8jVcdYIT1zBQszcF84MdE8',
+          '<OAuth access token>',
+          'Sheet1', 'A2:B7', false, true
+        )
+  - title: Read a public sheet
+    description: >
+      Reads the sheet of the gid in the URL, of a spreadsheet that anyone with the link can view, with an API key
+      instead of a token.
+    function: read_gsheet
+    statements:
+      - |
+        SELECT *
+        FROM read_gsheet(
+          'https://docs.google.com/spreadsheets/d/11QdEasMWbETbFVxry-SsD8jVcdYIT1zBQszcF84MdE8/edit?gid=644613997',
+          NULL, NULL, NULL, NULL, NULL,
+          '<API key>'
+        )
