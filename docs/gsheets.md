@@ -20,7 +20,7 @@ SELECT * FROM read_gsheet('11QdEasMWbETbFVxry-SsD8jVcdYIT1zBQszcF84MdE8', '<toke
 ## Arguments
 
 `read_gsheet(spreadsheet, token, sheet, range, header, all_varchar, api_key, api_url)`. All but the first can be left
-out, NULL or empty.
+out or NULL, and the texts also empty.
 
 | Argument | |
 | --- | --- |
@@ -33,9 +33,9 @@ out, NULL or empty.
 | `api_key` | An API key, instead of a token, for a spreadsheet that anyone with the link can view |
 | `api_url` | The API, by default `https://sheets.googleapis.com/v4`. For tests, see below |
 
-`header` and `all_varchar` can also be the texts `true` and `false`. A call needs a token or an API key. The token is
-sent as `Authorization: Bearer`, the key as the parameter `key` of the URL. Both are arguments like the others, and
-arguments are not secret: the host may show them in plans, logs and listings. Access tokens expire after about an hour.
+A call needs a token or an API key. The token is sent as `Authorization: Bearer`, the key as the parameter `key` of
+the URL. Both are arguments like the others, and arguments are not secret: the host may show them in plans, logs and
+listings. Access tokens expire after about an hour.
 
 The host has to grant the origin of `api_url`, by default `https://sheets.googleapis.com`.
 

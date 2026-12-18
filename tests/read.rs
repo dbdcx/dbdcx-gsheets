@@ -7,9 +7,9 @@ mod fake;
 use std::cell::RefCell;
 use std::sync::{Arc, LazyLock};
 
+use dbdcx::arrow_array::Array;
 use dbdcx::arrow_array::cast::AsArray;
 use dbdcx::arrow_array::types::Float64Type;
-use dbdcx::arrow_array::{Array, StringArray};
 use dbdcx::arrow_schema::DataType;
 use dbdcx_driver::{Argument, Call, Extension, Host, HttpRequest, HttpResponse, Kind, Output, Result};
 
@@ -87,7 +87,7 @@ fn read_with(api: &Api, arguments: &[(&str, Value)]) -> Result<Output> {
         .map(|parameter| match value(parameter) {
             Some(Text(text)) => Argument::Text(text.into()),
             Some(Bool(flag)) => Argument::Boolean(flag),
-            None => Argument::Constant(Arc::new(StringArray::from(vec![None::<&str>]))),
+            None => Argument::Null,
         })
         .collect();
     let output = GSHEETS.run(&call, api)?;
@@ -408,17 +408,12 @@ fn a_later_value_of_another_type_is_an_error() {
 }
 
 #[test]
-fn flags_can_be_text() {
-    let arguments = [
-        ("spreadsheet", Text(SPREADSHEET)),
-        ("range", Text("A2:B7")),
-        ("header", Text("false")),
-        ("all_varchar", Text("true")),
-    ];
-    let result = read(&arguments).unwrap();
-    assert_eq!(rows(&result)[0], expected(&[&["Alice", "30"]])[0]);
-    let error = error(&[("spreadsheet", Text(SPREADSHEET)), ("header", Text("yes"))]);
-    assert_eq!(error, "header must be true or false");
+fn flags_are_not_text() {
+    let error = error(&[("spreadsheet", Text(SPREADSHEET)), ("header", Text("false"))]);
+    assert!(
+        error.contains("argument 5 of read_gsheet, header, is Utf8 and not Boolean"),
+        "{error}"
+    );
 }
 
 #[test]

@@ -12,30 +12,15 @@ mod columns;
 mod input;
 
 use dbdcx::Error;
-use dbdcx::arrow_array::Array;
-use dbdcx::arrow_array::cast::AsArray;
 use dbdcx::arrow_buffer::Buffer;
-use dbdcx::functions::{Description, Function, HostContext, Metadata, Scheduler, Task, Unit, Worker, read_batch};
+use dbdcx::functions::{Description, Function, HostContext, Metadata, Scheduler, Task, Unit, Worker};
 use dbdcx::runtime::logging::{self, Level};
-use dbdcx::schemas::functions as fb;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use api::Client;
 use columns::{BatchBuilder, Column};
 use input::Spreadsheet;
-
-/// The parameters in their order. All but the first can be left out, NULL or empty.
-const PARAMETERS: [&str; 8] = [
-    "spreadsheet",
-    "token",
-    "sheet",
-    "range",
-    "header",
-    "all_varchar",
-    "api_key",
-    "api_url",
-];
 
 /// The arguments of a call.
 struct Arguments {
@@ -69,17 +54,13 @@ fn log(level: Level, topic: &str, json: serde_json::Value) {
 
 impl Arguments {
     fn new(metadata: &Metadata) -> Result<Self, Error> {
-        let count = metadata.root().arguments().map_or(0, |arguments| arguments.len());
-        if count > PARAMETERS.len() {
-            let parameters = PARAMETERS.join(", ");
-            return Err(Error::new(format!("read_gsheet has the arguments {parameters}")));
-        }
-        // None for an argument that the call left out, NULL or empty
-        let text = |position: usize| match position < count {
-            true => Ok(metadata
-                .optional_string_argument(position)?
-                .filter(|value| !value.is_empty())),
-            false => Ok::<_, Error>(None),
+        // None for an argument that is NULL, also for an optional parameter that the call left out, or empty
+        let text = |position: usize| {
+            Ok::<_, Error>(
+                metadata
+                    .optional_string_argument(position)?
+                    .filter(|value| !value.is_empty()),
+            )
         };
         let spreadsheet = Spreadsheet::parse(&metadata.string_argument(0)?)?;
         let client = Client {
@@ -100,8 +81,8 @@ impl Arguments {
             client,
             sheet: text(2)?,
             range: text(3)?,
-            header: flag(metadata, 4)?.unwrap_or(true),
-            all_varchar: flag(metadata, 5)?.unwrap_or(false),
+            header: metadata.optional_boolean_argument(4)?.unwrap_or(true),
+            all_varchar: metadata.optional_boolean_argument(5)?.unwrap_or(false),
         })
     }
 
@@ -124,34 +105,6 @@ impl Arguments {
         let sheet = sheet.map_err(|sheet| Error::new(format!("Sheet not found: {sheet}")))?;
         let range = self.range.clone().or(range_of_sheet).or(self.spreadsheet.range.clone());
         Ok(input::a1_range(&sheet.title, range.as_deref()))
-    }
-}
-
-/// A Bool argument, or a text `true` or `false`; None if the call left it out, or it is NULL or empty.
-fn flag(metadata: &Metadata, position: usize) -> Result<Option<bool>, Error> {
-    let name = PARAMETERS[position];
-    let invalid = || Error::new(format!("{name} must be true or false"));
-    let root = metadata.root();
-    let Some(argument) = root.arguments().filter(|arguments| position < arguments.len()) else {
-        return Ok(None);
-    };
-    let argument = argument.get(position).data_as_scalar_argument().ok_or_else(invalid)?;
-    if argument.source() != fb::ArgumentSource::Metadata || !argument.value_available() {
-        return Err(Error::new(format!("{name} must be known when the query is planned")));
-    }
-    let constants = read_batch(root.scalar_arguments().ok_or_else(invalid)?.bytes())?;
-    let value = constants.columns().get(argument.field() as usize).ok_or_else(invalid)?;
-    if value.is_empty() || value.is_null(0) {
-        return Ok(None);
-    }
-    if let Some(flags) = value.as_boolean_opt() {
-        return Ok(Some(flags.value(0)));
-    }
-    match value.as_string_opt::<i32>().map(|texts| texts.value(0)) {
-        Some("") => Ok(None),
-        Some("true") => Ok(Some(true)),
-        Some("false") => Ok(Some(false)),
-        _ => Err(invalid()),
     }
 }
 
