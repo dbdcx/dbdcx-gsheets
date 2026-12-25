@@ -212,7 +212,7 @@ fn reads_a_single_value() {
     ];
     let result = read(&a2).unwrap();
     assert_eq!(result.columns(), ["Alice"]);
-    assert!(result.run.outputs.is_empty());
+    assert!(result.outputs().is_empty());
     let result = read(&[&a2[..], &[("header", Bool(false))]].concat()).unwrap();
     assert_eq!(rows(&result), expected(&[&["Alice"]]));
 }
@@ -314,7 +314,7 @@ fn blanks_do_not_hide_columns() {
 fn a_header_without_rows_has_columns() {
     let result = read(&[("spreadsheet", Text(SPREADSHEET)), ("sheet", Text("62-header_only"))]).unwrap();
     assert_eq!(result.columns(), ["a", "b"]);
-    assert!(result.run.outputs.is_empty());
+    assert!(result.outputs().is_empty());
 }
 
 #[test]
@@ -425,7 +425,7 @@ fn many_rows_become_many_outputs() {
     for (n, row) in rows.iter().enumerate() {
         assert_eq!(row, &[Some(format!("{n}.0")), Some(format!("the name of number {n}"))]);
     }
-    assert!(result.run.outputs.len() > 1);
+    assert!(result.outputs().len() > 1);
     assert_eq!(result.progress(), fake::NUMBERS as u64);
 }
 
