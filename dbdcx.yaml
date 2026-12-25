@@ -3,7 +3,7 @@ title: Google Sheets
 description: >
   Reads Google Sheets with the Google Sheets API, a port of the DuckDB extension gsheets. A sheet is read with an OAuth
   access token, or a public one with an API key, which the call passes as arguments.
-version: 0.0.1
+version: 0.0.2
 logo:
   light_theme: logo/light.svg
   dark_theme: logo/dark.svg
