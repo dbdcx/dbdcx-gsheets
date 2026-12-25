@@ -120,6 +120,8 @@ large one. It answers like the API: formatted values, without empty rows and cel
 - `read_test` runs the compiled extension with `dbdcx-driver`, which answers its requests to
   `https://sheets.googleapis.com/v4` with the fake, in memory. It has the expected results of upstream and checks the
   requests, e.g. that they have no header but `Authorization`.
+- `hyper_test_chromium` runs SQL on the extension in Hyper ([tests/hyper.mjs](../tests/hyper.mjs)), with the hyperdb-wasm
+  of the SDK.
 - `browser_test_chromium`, `browser_test_firefox` and `browser_test_webkit` read the fake from a browser, on the browser
   test host of the SDK. A local server (`tests/server.rs`) serves the fake on another origin than the page, and allows
   only the header `Authorization` in a preflight, so a request that the API would refuse fails there too. It refuses
