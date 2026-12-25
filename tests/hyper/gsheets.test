@@ -1,0 +1,25 @@
+# The first sheet
+query tsv NNN
+SELECT * FROM read_gsheet(
+  '11QdEasMWbETbFVxry-SsD8jVcdYIT1zBQszcF84MdE8', 'the-access-token', api_url => '${server}/v4')
+----
+Alice	30	Toronto
+Bob	25	New York
+Charlie	45	Chicago
+Drake	NULL	NULL
+NULL	NULL	NULL
+Archie	99	NULL
+
+# Cells as text, so || needs no cast
+query N
+SELECT name || ' is ' || age
+FROM read_gsheet(
+  '11QdEasMWbETbFVxry-SsD8jVcdYIT1zBQszcF84MdE8', 'the-access-token',
+  all_varchar => true, api_url => '${server}/v4')
+WHERE name = 'Alice'
+----
+Alice is 30
+
+statement error 42P13 user
+SELECT * FROM read_gsheet(
+  '11QdEasMWbETbFVxry-SsD8jVcdYIT1zBQszcF84MdE8', 'the-access-token', 'no such sheet', api_url => '${server}/v4')
