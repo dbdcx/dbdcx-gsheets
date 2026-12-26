@@ -21,27 +21,42 @@ functions:
     parameters:
       - name: spreadsheet
         type: varchar
+        description: >
+          The URL of the spreadsheet, or its id. The URL can name a sheet with gid= and a range with range=.
       - name: token
         type: varchar
         optional: true
+        description: >
+          An OAuth access token with access to the spreadsheet. A public spreadsheet can be read with api_key instead.
+          Hosts may show the token.
       - name: sheet
         type: varchar
         optional: true
+        description: >
+          The name of the sheet, in its case, maybe with a range, e.g. Sheet1!A2:B7. Without it, the sheet of the gid
+          in the URL, else the first one.
       - name: range
         type: varchar
         optional: true
+        description: >
+          The cells in A1 notation, e.g. A2:B7, B:C, 2:7 or A2. Without it, the range of sheet or of the URL, else all
+          cells.
       - name: header
         type: bool
         optional: true
+        description: Whether the first row has the names of the columns. Without it, true.
       - name: all_varchar
         type: bool
         optional: true
+        description: Whether every column is Varchar, without inferring types. Without it, false.
       - name: api_key
         type: varchar
         optional: true
+        description: An API key, instead of a token, for a spreadsheet that anyone with the link can view.
       - name: api_url
         type: varchar
         optional: true
+        description: The URL of the API, for tests. Without it, https://sheets.googleapis.com/v4.
 
 examples:
   - title: Read a sheet
