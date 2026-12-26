@@ -13,7 +13,7 @@ mod input;
 
 use dbdcx::Error;
 use dbdcx::arrow_buffer::Buffer;
-use dbdcx::functions::{Description, Function, HostContext, Metadata, RunContext, TableWork, Unit, Worker};
+use dbdcx::functions::{Description, Function, HostContext, Metadata, RunContext, Unit, Work, Worker};
 use dbdcx::runtime::logging::{self, Level};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -152,7 +152,7 @@ impl Function for ReadGsheet {
     async fn run(metadata: &Metadata, scheduler: &mut RunContext) -> Result<(), Error> {
         scheduler.estimate(Plan::new(metadata)?.rows);
         scheduler
-            .yield_work(TableWork::new(read).constant_state(metadata.bytes()).produces_output())
+            .yield_work(Work::new(read).constant_state(metadata.bytes()).produces_output())
             .await?;
         Ok(())
     }
