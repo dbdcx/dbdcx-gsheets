@@ -181,7 +181,7 @@ async fn read(metadata: &Buffer, worker: &mut Worker) -> Result<Vec<u8>, Error> 
         batch.add(row)?;
         if batch.is_full() || rows.peek().is_none() {
             let output = batch.finish()?;
-            worker.emit_rows(&output).await?;
+            worker.yield_rows(&output).await?;
             worker.progress(output.num_rows() as u64);
             read += output.num_rows();
         }
