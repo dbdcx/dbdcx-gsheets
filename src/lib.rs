@@ -149,10 +149,9 @@ impl Function for ReadGsheet {
         })
     }
 
-    async fn run(metadata: &Metadata, scheduler: &mut RunContext) -> Result<(), Error> {
-        scheduler.estimate(Plan::new(metadata)?.rows);
-        scheduler
-            .yield_work(Work::new(read).constant_state(metadata.bytes()).produces_output())
+    async fn run(metadata: &Metadata, cx: &mut RunContext) -> Result<(), Error> {
+        cx.estimate(Plan::new(metadata)?.rows);
+        cx.yield_work(Work::new(read).constant_state(metadata.bytes()).produces_output())
             .await?;
         Ok(())
     }
